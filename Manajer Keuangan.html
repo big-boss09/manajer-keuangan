@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manajer Keuangan</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:-apple-system,Arial,sans-serif;background:#f2f4f7;margin:0;padding:16px;color:#111}
+.card{background:#fff;border-radius:20px;padding:18px;margin-bottom:12px;box-shadow:0 4px 20px rgba(0,0,0,.06)}
+.utama{background:linear-gradient(135deg,#0f172a,#14532d);color:#fff}
+.saldo{font-size:34px;font-weight:800;margin:6px 0}
+.row{display:flex;gap:12px}
+.row .card{flex:1}
+.masuk{color:#16a34a;font-weight:800}
+.keluar{color:#dc2626;font-weight:800}
+input,select,button{width:100%;padding:13px;margin:6px 0;border-radius:12px;border:1px solid #ddd;font-size:16px}
+button{background:#16a34a;color:#fff;border:0;font-weight:800}
+.mata{background:none;border:0;width:auto;padding:0;font-size:20px}
+.bar{height:12px;background:#e5e7eb;border-radius:99px;overflow:hidden}
+.fill{height:100%;background:#16a34a;border-radius:99px}
+.item{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #eee}
+small{color:#777}
+.utama small{color:#cbd5e1}
+.warn{padding:12px;border-radius:12px;font-weight:700;display:none;margin-bottom:12px}
+.kuning{background:#fef3c7;color:#92400e}
+.merah{background:#fee2e2;color:#991b1b}
+h3{margin:4px 0 10px}
+#kunciLayar{position:fixed;top:0;left:0;right:0;bottom:0;background:#0f172a;color:#fff;display:flex;align-items:center;justify-content:center;padding:20px;z-index:99}
+.kotakKunci{width:100%;max-width:340px;text-align:center}
+.kotakKunci input{text-align:center;font-size:28px;letter-spacing:8px}
+</style>
+</head>
+<body>
+
+<div id="kunciLayar">
+  <div class="kotakKunci">
+    <div style="font-size:52px">🔒</div>
+    <h2>Manajer Keuangan</h2>
+    <p id="teksKunci">Masukin PIN lu</p>
+    <input id="pin" type="password" inputmode="numeric" maxlength="6" placeholder="••••••">
+    <button onclick="bukaKunci()">Buka</button>
+    <p><small style="color:#94a3b8">PIN 4-6 angka. Jangan sampe lupa ya bro.</small></p>
+  </div>
+</div>
+
+<div id="app" style="display:none">
+  <div class="card utama">
+    <small>Saldo Gw <button class="mata" onclick="toggleLihat()" id="mata">👁️</button></small>
+    <div class="saldo" id="saldo">Rp••••••</div>
+    <small id="tgl"></small>
+    <button onclick="kunciLagi()" style="background:rgba(255,255,255,.15);margin-top:12px">🔒 Kunci Aplikasi</button>
+  </div>
+
+  <div id="peringatan" class="warn"></div>
+
+  <div class="row">
+    <div class="card"><small>⬇️ Pendapatan</small><div class="masuk" id="tm">Rp••••••</div></div>
+    <div class="card"><small>⬆️ Pengeluaran</small><div class="keluar" id="tk">Rp••••••</div></div>
+  </div>
+
+  <div class="card">
+    <h3>Budget Pengeluaran</h3>
+    <input id="budget" inputmode="numeric" placeholder="Budget sebulan, cth: 2.000.000" oninput="formatRibuan(this)">
+    <button onclick="simpanBudget()">Simpan Budget</button>
+    <p id="infoBudget"></p>
+    <div class="bar"><div class="fill" id="barBudget" style="width:0%"></div></div>
+  </div>
+
+  <div class="card">
+    <h3>📊 Uang Keluar Paling Banyak Di Mana?</h3>
+    <div id="grafik"></div>
+  </div>
+
+  <div class="card">
+    <h3>+ Catat Duit</h3>
+    <select id="jenis" onchange="gantiJenis()">
+      <option value="keluar">Pengeluaran</option>
+      <option value="masuk">Pendapatan</option>
+    </select>
+    <select id="kategori">
+      <option>Transportasi</option>
+      <option>Makan/Minum</option>
+      <option>Jajan</option>
+      <option>Bayar</option>
+      <option>Beli</option>
+      <option>Lainnya</option>
+    </select>
+    <input id="ket" placeholder="Keterangan, cth: Bensin / Kopi">
+    <input id="jml" inputmode="numeric" placeholder="Jumlah, cth: 25.000" oninput="formatRibuan(this)">
+    <button onclick="tambah()">Simpan</button>
+  </div>
+
+  <div class="card">
+    <h3>Riwayat</h3>
+    <div id="list"></div>
+    <button onclick="hapusSemua()" style="background:#dc2626;margin-top:12px">Hapus Semua Data</button>
+  </div>
+</div>
+
+<script>
+let data = JSON.parse(localStorage.getItem('ct2_data') || '[]');
+let budget = +localStorage.getItem('ct2_budget') || 0;
+let lihat = false;
+const rp = n => 'Rp' + n.toLocaleString('id-ID');
+const sembunyi = n => lihat ? rp(n) : 'Rp••••••';
+const angka = el => +el.value.replace(/\./g,'') || 0;
+
+function formatRibuan(el){
+  let v = el.value.replace(/[^0-9]/g,'');
+  el.value = v ? (+v).toLocaleString('id-ID') : '';
+}
+
+let budgetInput = document.getElementById('budget');
+budgetInput.value = budget ? budget.toLocaleString('id-ID') : '';
+document.getElementById('tgl').textContent = new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+function hashPIN(teks){
+  let h = 0, s = 'cuantrack' + teks;
+  for(let i=0;i<s.length;i++){ h = ((h<<5)-h+s.charCodeAt(i))|0; }
+  return 'pin' + h;
+}
+if(!localStorage.getItem('ct3_pin')){
+  document.getElementById('teksKunci').textContent = 'Bikin PIN baru lu (4-6 angka)';
+}
+function bukaKunci(){
+  let p = document.getElementById('pin').value.trim();
+  if(p.length < 4) return alert('PIN minimal 4 angka bro');
+  let h = hashPIN(p);
+  let tersimpan = localStorage.getItem('ct3_pin');
+  if(!tersimpan){
+    localStorage.setItem('ct3_pin', h);
+    alert('PIN kesimpan. Inget-inget ya bro!');
+  } else if(h !== tersimpan){
+    document.getElementById('pin').value = '';
+    return alert('PIN salah bro, coba lagi');
+  }
+  document.getElementById('pin').value = '';
+  document.getElementById('kunciLayar').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  render();
+}
+function kunciLagi(){
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('kunciLayar').style.display = 'flex';
+  document.getElementById('teksKunci').textContent = 'Masukin PIN lu';
+}
+function toggleLihat(){
+  lihat = !lihat;
+  document.getElementById('mata').textContent = lihat ? '🙈' : '👁️';
+  render();
+}
+function gantiJenis(){
+  document.getElementById('kategori').innerHTML =
+    document.getElementById('jenis').value == 'masuk'
+    ? '<option>Gaji</option><option>Uang Saku</option><option>Freelance</option><option>Lainnya</option>'
+    : '<option>Transportasi</option><option>Makan/Minum</option><option>Jajan</option><option>Bayar</option><option>Beli</option><option>Lainnya</option>';
+}
+function simpanBudget(){
+  budget = angka(budgetInput);
+  localStorage.setItem('ct2_budget', budget);
+  render();
+  alert('Budget kesimpan: ' + rp(budget));
+}
+function tambah(){
+  let ket = document.getElementById('ket');
+  let jml = document.getElementById('jml');
+  if(!ket.value || !angka(jml)) return alert('Isi keterangan sama jumlahnya dulu bro');
+  let now = new Date();
+  data.push({
+    jenis: document.getElementById('jenis').value,
+    kategori: document.getElementById('kategori').value,
+    ket: ket.value,
+    jumlah: angka(jml),
+    waktu: now.toLocaleDateString('id-ID') + ' • ' + now.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})
+  });
+  ket.value = ''; jml.value = '';
+  render();
+}
+function hapusSatu(i){
+  if(confirm('Hapus catatan ini bro?')){ data.splice(i,1); render(); }
+}
+function hapusSemua(){
+  if(confirm('Yakin hapus SEMUA data? PIN lu tetep kesimpan kok')){
+    data = []; budget = 0; budgetInput.value = '';
+    localStorage.removeItem('ct2_data');
+    localStorage.removeItem('ct2_budget');
+    render();
+  }
+}
+function render(){
+  let masuk = data.filter(x=>x.jenis=='masuk').reduce((a,b)=>a+b.jumlah,0);
+  let keluar = data.filter(x=>x.jenis=='keluar').reduce((a,b)=>a+b.jumlah,0);
+  document.getElementById('saldo').textContent = sembunyi(masuk-keluar);
+  document.getElementById('tm').textContent = sembunyi(masuk);
+  document.getElementById('tk').textContent = sembunyi(keluar);
+
+  let p = budget ? keluar/budget*100 : 0;
+  let bar = document.getElementById('barBudget');
+  bar.style.width = Math.min(p,100) + '%';
+  bar.style.background = p>=100 ? '#dc2626' : p>=80 ? '#f59e0b' : '#16a34a';
+  document.getElementById('infoBudget').innerHTML = budget
+    ? '<small>' + sembunyi(keluar) + ' dari ' + sembunyi(budget) + ' (' + p.toFixed(0) + '%)</small>'
+    : '<small>Belum ada budget</small>';
+
+  let warn = document.getElementById('peringatan');
+  warn.style.display = 'none';
+  if(budget && p>=100){
+    warn.className = 'warn merah'; warn.style.display = 'block';
+    warn.textContent = '🚨 Budget lu udah habis / kelewat bro!';
+  } else if(budget && p>=80){
+    warn.className = 'warn kuning'; warn.style.display = 'block';
+    warn.textContent = '⚠️ Hati-hati bro, budget udah kepake ' + p.toFixed(0) + '%';
+  }
+
+  let per = {};
+  data.filter(x=>x.jenis=='keluar').forEach(x=>{ per[x.kategori] = (per[x.kategori]||0) + x.jumlah; });
+  document.getElementById('grafik').innerHTML =
+    Object.entries(per).sort((a,b)=>b[1]-a[1]).map(function(e){
+      return '<p><small><b>' + e[0] + '</b> • ' + sembunyi(e[1]) + '</small></p>' +
+      '<div class="bar"><div class="fill" style="width:' + (keluar ? e[1]/keluar*100 : 0) + '%"></div></div>';
+    }).join('') || '<small>Belum ada pengeluaran</small>';
+
+  document.getElementById('list').innerHTML =
+    data.map(function(x,i){ return {x:x,i:i}; }).reverse().map(function(o){
+      let x = o.x;
+      return '<div class="item"><div><b>' + x.ket + '</b><br><small>' + x.kategori + ' • ' + x.waktu + '</small></div>' +
+      '<div><div class="' + (x.jenis=='masuk'?'masuk':'keluar') + '">' + (x.jenis=='masuk'?'+':'-') + sembunyi(x.jumlah) + '</div>' +
+      '<button onclick="hapusSatu(' + o.i + ')" style="background:none;color:#dc2626;padding:2px;font-size:13px">Hapus</button></div></div>';
+    }).join('') || '<small>Belum ada catatan</small>';
+
+  localStorage.setItem('ct2_data', JSON.stringify(data));
+}
+</script>
+</body>
+</html>
