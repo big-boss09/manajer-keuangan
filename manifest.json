@@ -1,12 +1,24 @@
 {
-  "background_color": "#ffffff",
-  "dir": "ltr",
-  "display": "standalone",
   "name": "Manajer Keuangan",
-  "orientation": "any",
-  "scope": "/",
   "short_name": "Keuangan",
-  "start_url": "/",
-  "theme_color": "#ffffff",
-  "description": "Aplikasi pencatat pemasukan dan pengeluaran pribadi"
+  "description": "Aplikasi pencatat pemasukan dan pengeluaran pribadi",
+  "start_url": "/manajer-keuangan/",
+  "scope": "/manajer-keuangan/",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [
+    {
+      "src": "launchericon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "launchericon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
 }
