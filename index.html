@@ -1,236 +1,847 @@
 <!DOCTYPE html>
-<html lang="id">
-<head><link rel="manifest" href="manifest.json">
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Manajer Keuangan</title>
+<html lang="id"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Manajer Big Boss</title>
 <style>
-*{box-sizing:border-box}
-body{font-family:-apple-system,Arial,sans-serif;background:#f2f4f7;margin:0;padding:16px;color:#111}
-.card{background:#fff;border-radius:20px;padding:18px;margin-bottom:12px;box-shadow:0 4px 20px rgba(0,0,0,.06)}
-.utama{background:linear-gradient(135deg,#0f172a,#14532d);color:#fff}
-.saldo{font-size:34px;font-weight:800;margin:6px 0}
-.row{display:flex;gap:12px}
-.row .card{flex:1}
-.masuk{color:#16a34a;font-weight:800}
-.keluar{color:#dc2626;font-weight:800}
-input,select,button{width:100%;padding:13px;margin:6px 0;border-radius:12px;border:1px solid #ddd;font-size:16px}
-button{background:#16a34a;color:#fff;border:0;font-weight:800}
-.mata{background:none;border:0;width:auto;padding:0;font-size:20px}
-.bar{height:12px;background:#e5e7eb;border-radius:99px;overflow:hidden}
-.fill{height:100%;background:#16a34a;border-radius:99px}
-.item{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #eee}
-small{color:#777}
-.utama small{color:#cbd5e1}
-.warn{padding:12px;border-radius:12px;font-weight:700;display:none;margin-bottom:12px}
-.kuning{background:#fef3c7;color:#92400e}
-.merah{background:#fee2e2;color:#991b1b}
-h3{margin:4px 0 10px}
-#kunciLayar{position:fixed;top:0;left:0;right:0;bottom:0;background:#0f172a;color:#fff;display:flex;align-items:center;justify-content:center;padding:20px;z-index:99}
-.kotakKunci{width:100%;max-width:340px;text-align:center}
-.kotakKunci input{text-align:center;font-size:28px;letter-spacing:8px}
-</style>
-</head>
-<body>
+body{font-family:Arial;background:#0f172a;margin:0;padding:16px 16px 90px;color:#111}
+.card{background:#fff;border-radius:18px;padding:16px;margin-bottom:12px}
+.saldo{font-size:34px;font-weight:800}.row{display:flex;gap:12px}.row .card{flex:1}
+.masuk{color:#16a34a;font-weight:bold}.keluar{color:#dc2626;font-weight:bold}
+input,select,button{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #ddd;box-sizing:border-box;background:#fff;color:#111}
+button{background:#16a34a;color:#fff;border:0;font-weight:bold}
+.bar{height:14px;background:#e5e7eb;border-radius:99px;overflow:hidden}
+.fill{height:100%;background:#16a34a;transition:width .5s}.fill.merah{background:#dc2626}
+.item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #eee}
+small{color:#666}.skor{font-size:52px;font-weight:800;text-align:center}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#fff;display:flex;border-top:1px solid #ddd;z-index:5}
+.nav button{background:#fff;color:#111;border-radius:0;margin:0;padding:14px 2px;font-size:12px}
+.nav button.aktif{color:#16a34a}
+.sesi{display:none}.sesi.aktif{display:block}
+.chip{display:flex;gap:8px;flex-wrap:wrap}.chip button{background:#e8f5e9;color:#16a34a;padding:10px 4px;flex:1 1 21%}
+.hapus{width:auto;background:#fee2e2;color:#dc2626;padding:8px 10px;margin-left:6px}
+.edit{width:auto;background:#dbeafe;color:#1d4ed8;padding:8px 10px;margin-left:6px}
+.mata{width:auto;background:#f3f4f6;color:#111;padding:6px 12px;float:right}
+canvas{width:100%;max-width:320px;display:block;margin:auto}
+.legenda{display:flex;justify-content:space-between;padding:4px 0}
+.titik{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px}
+.dukungan{background:#e8f5e9;border-radius:12px;padding:12px;font-weight:bold;color:#14532d}
+.analisis{background:#eff6ff;border-radius:12px;padding:12px;margin:8px 0;color:#111}
+.layarPenuh{position:fixed;inset:0;background:#0f172a;display:flex;align-items:center;justify-content:center;padding:20px}
+.layarPenuh .card{width:100%;max-width:340px;text-align:center}
+#layarLoading{z-index:100;color:#fff;text-align:center;flex-direction:column}
+#layarGender{z-index:99;display:none}
+#layarKunci{z-index:98;display:none}
+#pinInput{text-align:center;font-size:28px;letter-spacing:8px}
+.logo{font-size:72px;animation:denyut 1s infinite alternate}
+@keyframes denyut{from{transform:scale(1)}to{transform:scale(1.12)}}
+.loadingBar{width:220px;height:8px;background:#1e293b;border-radius:99px;overflow:hidden;margin:20px auto 10px}
+.loadingIsi{height:100%;width:0;background:#16a34a;border-radius:99px;animation:muat 1.2s forwards}
+@keyframes muat{from{width:0}to{width:100%}}
+.genderBtn{font-size:17px;padding:18px}
+.kalender{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
+.kalender div{padding:10px 2px;border-radius:10px;background:#f3f4f6;font-size:13px;color:#111}
+.fotoStruk{width:56px;height:56px;object-fit:cover;border-radius:10px;margin-top:6px;display:block}
+body.gelap{background:#020617;color:#f1f5f9}
+body.gelap .card{background:#1e293b;color:#f1f5f9}
+body.gelap small{color:#94a3b8}
+body.gelap input,body.gelap select{background:#0f172a;color:#f1f5f9;border-color:#334155}
+body.gelap .nav{background:#1e293b;border-color:#334155}
+body.gelap .nav button{background:#1e293b;color:#f1f5f9}
+body.gelap .nav button.aktif{color:#4ade80}
+body.gelap .item{border-color:#334155}
+body.gelap .bar{background:#334155}
+</style></head><body>
 
-<div id="kunciLayar">
-  <div class="kotakKunci">
-    <div style="font-size:52px">🔒</div>
-    <h2>Manajer Keuangan</h2>
-    <p id="teksKunci">Masukin PIN lu</p>
-    <input id="pin" type="password" inputmode="numeric" maxlength="6" placeholder="••••••">
-    <button onclick="bukaKunci()">Buka</button>
-    <p><small style="color:#94a3b8">PIN 4-6 angka. Jangan sampe lupa ya bro.</small></p>
-  </div>
+<div id="layarLoading" class="layarPenuh">
+<div class="logo">👑</div>
+<h1 style="margin:8px 0">Manajer Big Boss</h1>
+<small style="color:#94a3b8">Kelola keuangan Anda dengan lebih terencana</small>
+<div class="loadingBar"><div class="loadingIsi"></div></div>
+<small style="color:#94a3b8">Memuat aplikasi...</small>
 </div>
 
-<div id="app" style="display:none">
-  <div class="card utama">
-    <small>Saldo Gw <button class="mata" onclick="toggleLihat()" id="mata">👁️</button></small>
-    <div class="saldo" id="saldo">Rp••••••</div>
-    <small id="tgl"></small>
-    <button onclick="kunciLagi()" style="background:rgba(255,255,255,.15);margin-top:12px">🔒 Kunci Aplikasi</button>
-  </div>
+<div id="layarGender" class="layarPenuh"><div class="card">
+<h2>👋 Selamat Datang</h2>
+<p>Sebelum memulai, mohon informasikan jenis kelamin Anda agar sapaan dalam aplikasi dapat disesuaikan.</p>
+<button class="genderBtn" onclick="pilihGender('laki')">👨 Laki-laki</button>
+<button class="genderBtn" onclick="pilihGender('perempuan')" style="background:#ec4899">👩 Perempuan</button>
+<small>Pilihan ini dapat diubah kembali melalui menu Pengaturan.</small>
+</div></div>
 
-  <div id="peringatan" class="warn"></div>
+<div id="layarKunci" class="layarPenuh"><div class="card">
+<h2>🔐 Manajer Big Boss</h2><p id="teksKunci">Silakan masukkan PIN Anda</p>
+<input id="pinInput" type="password" inputmode="numeric" maxlength="6" placeholder="••••">
+<button onclick="bukaKunci()">Buka Aplikasi</button>
+<small>PIN terdiri dari 4 sampai 6 angka. Mohon diingat dengan baik, ya Mas.</small>
+</div></div>
 
-  <div class="row">
-    <div class="card"><small>⬇️ Pendapatan</small><div class="masuk" id="tm">Rp••••••</div></div>
-    <div class="card"><small>⬆️ Pengeluaran</small><div class="keluar" id="tk">Rp••••••</div></div>
-  </div>
+<div id="home" class="sesi aktif">
+<div id="pengingatRutin"></div>
+<div class="card"><button class="mata" id="btnMata" onclick="toggleSembunyi()">👁️</button>
+<small>Sisa Saldo Anda</small><div class="saldo" id="saldo">Rp0</div>
+<small id="ringkasBulan"></small>
+<div id="ringkasDompet" style="margin-top:10px"></div>
+<button onclick="cekKunci()">🔒 Kunci Aplikasi</button></div>
+<div class="row">
+<div class="card"><small>Total Pendapatan</small><div class="masuk" id="tm">Rp0</div></div>
+<div class="card"><small>Total Pengeluaran</small><div class="keluar" id="tk">Rp0</div></div>
+</div>
+<div class="card"><h3 id="judulForm">+ Tambah Transaksi</h3>
+<select id="jenis" onchange="gantiKategori()">
+<option value="masuk">Pendapatan</option><option value="keluar">Pengeluaran</option></select>
+<select id="kategori"></select>
+<select id="dompet">
+<option>Tunai</option><option>Rekening Bank</option><option>E-Wallet</option></select>
+<input id="ket" placeholder="Keterangan transaksi">
+<input id="jml" class="nominal" inputmode="numeric" placeholder="Nominal, contoh: 50.000">
+<div class="chip">
+<button onclick="nominalCepat(10000)">10rb</button><button onclick="nominalCepat(20000)">20rb</button>
+<button onclick="nominalCepat(50000)">50rb</button><button onclick="nominalCepat(100000)">100rb</button>
+<button onclick="nominalCepat(200000)">200rb</button><button onclick="nominalCepat(500000)">500rb</button>
+<button onclick="nominalCepat(1000000)">1jt</button>
+</div>
+<small>Tanggal transaksi</small>
+<input id="tglTransaksi" type="date">
+<input id="catatan" placeholder="Catatan tambahan (boleh dikosongkan)">
+<small>Foto struk (boleh dikosongkan)</small>
+<input id="fotoInput" type="file" accept="image/*" onchange="bacaFoto(this)">
+<button id="btnSimpan" onclick="tambah()">Simpan Transaksi</button>
+<button id="btnBatalEdit" onclick="batalEdit()" style="background:#f3f4f6;color:#111;display:none">Batalkan Perubahan</button></div>
+<div class="card"><h3>Riwayat Transaksi</h3>
+<input id="cari" placeholder="🔍 Cari transaksi, contoh: kopi" oninput="render()">
+<select id="filterWaktu" onchange="render()">
+<option value="semua">Semua waktu</option><option value="bulan">Bulan ini saja</option>
+</select>
+<div id="list"></div></div>
+</div>
 
-  <div class="card">
-    <h3>Budget Pengeluaran</h3>
-    <input id="budget" inputmode="numeric" placeholder="Budget sebulan, cth: 2.000.000" oninput="formatRibuan(this)">
-    <button onclick="simpanBudget()">Simpan Budget</button>
-    <p id="infoBudget"></p>
-    <div class="bar"><div class="fill" id="barBudget" style="width:0%"></div></div>
-  </div>
+<div id="insight" class="sesi">
+<div class="card"><h3>🍩 Grafik Pengeluaran per Kategori</h3>
+<small>Melalui grafik ini, Anda dapat melihat kategori pengeluaran terbesar dengan lebih mudah.</small>
+<canvas id="donat" width="320" height="320"></canvas><div id="legenda"></div></div>
+<div class="card"><h3>📊 Grafik Pengeluaran 7 Hari Terakhir</h3>
+<small>Grafik ini membantu Anda mengenali pola pengeluaran harian.</small>
+<canvas id="batang" width="340" height="220"></canvas></div>
+<div class="card"><h3>📅 Kalender Pengeluaran Bulan Ini</h3>
+<small>Semakin merah warnanya, semakin besar pengeluaran pada tanggal tersebut.</small>
+<div class="kalender" id="kalender" style="margin-top:10px"></div></div>
+<div class="card"><h3>📈 Laporan Perbandingan Bulanan</h3>
+<small>Perbandingan pengeluaran bulan ini dengan bulan sebelumnya.</small>
+<p id="laporanBulanan"></p></div>
+<div class="card"><h3>💚 Skor Kesehatan Keuangan</h3>
+<small>Skor ini merangkum kondisi keuangan Anda dalam satu angka yang mudah dipahami.</small>
+<div class="skor" id="skor">0</div><p style="text-align:center" id="labelSkor"></p></div>
+<div class="card"><h3>🔮 Perkiraan Pengeluaran Akhir Bulan</h3>
+<small>Perkiraan ini dapat menjadi pengingat awal agar pengeluaran tetap terkendali.</small><p id="prediksi"></p></div>
+<div class="card"><h3>🔥 Hari Tanpa Pengeluaran</h3>
+<small>Semakin panjang rangkaian harinya, semakin baik kebiasaan hemat yang sedang Anda bangun.</small><p id="streak"></p></div>
+<div class="card"><h3>🧾 Pembagian Tagihan</h3>
+<small>Fitur ini membantu menghitung pembagian biaya secara adil.</small>
+<input id="splitTotal" class="nominal" inputmode="numeric" placeholder="Total tagihan">
+<input id="splitOrang" type="number" placeholder="Jumlah orang">
+<button onclick="splitBill()">Hitung Pembagian</button><p id="hasilSplit"></p></div>
+<div class="card"><h3>💼 Kalkulator Tarif Freelance</h3>
+<small>Fitur ini membantu Anda menentukan tarif minimum yang layak untuk setiap proyek.</small>
+<input id="targetUang" class="nominal" inputmode="numeric" placeholder="Target penghasilan per bulan, contoh: 5.000.000">
+<input id="jmlProyek" type="number" placeholder="Jumlah proyek per bulan">
+<button onclick="hitungFreelance()">Hitung Tarif Minimum</button><p id="hasilFreelance"></p></div>
+<div class="card"><h3>📥 Ekspor Data</h3>
+<small>Data transaksi dapat diunduh sebagai cadangan dalam format Excel atau CSV.</small>
+<button onclick="exportCSV()">Unduh Excel / CSV</button></div>
+</div>
 
-  <div class="card">
-    <h3>📊 Uang Keluar Paling Banyak Di Mana?</h3>
-    <div id="grafik"></div>
-  </div>
+<div id="target" class="sesi">
+<div class="card"><h3>🎯 Anggaran Bulanan</h3>
+<small>Anggaran berfungsi sebagai batas agar pengeluaran bulanan Anda tetap terkendali.</small>
+<input id="budget" class="nominal" inputmode="numeric" placeholder="Anggaran pengeluaran per bulan">
+<button onclick="simpanBudget()">Simpan Anggaran</button>
+<p id="infoBudget"></p><div class="bar"><div class="fill" id="barBudget"></div></div></div>
 
-  <div class="card">
-    <h3>+ Catat Duit</h3>
-    <select id="jenis" onchange="gantiJenis()">
-      <option value="keluar">Pengeluaran</option>
-      <option value="masuk">Pendapatan</option>
-    </select>
-    <select id="kategori">
-      <option>Transportasi</option>
-      <option>Makan/Minum</option>
-      <option>Jajan</option>
-      <option>Bayar</option>
-      <option>Beli</option>
-      <option>Lainnya</option>
-    </select>
-    <input id="ket" placeholder="Keterangan, cth: Bensin / Kopi">
-    <input id="jml" inputmode="numeric" placeholder="Jumlah, cth: 25.000" oninput="formatRibuan(this)">
-    <button onclick="tambah()">Simpan</button>
-  </div>
+<div class="card"><h3>🗂️ Anggaran per Kategori</h3>
+<small>Tetapkan batas untuk kategori tertentu, misalnya Makanan atau Hiburan. Kosongkan apabila tidak diperlukan.</small>
+<div id="formBudgetKategori"></div>
+<button onclick="simpanBudgetKategori()">Simpan Anggaran Kategori</button>
+<div id="infoBudgetKategori"></div></div>
 
-  <div class="card">
-    <h3>Riwayat</h3>
-    <div id="list"></div>
-    <button onclick="hapusSemua()" style="background:#dc2626;margin-top:12px">Hapus Semua Data</button>
-  </div>
+<div class="card"><h3>🛟 Dana Darurat</h3>
+<small>Dana darurat dihitung dari rata-rata pengeluaran bulanan Anda. Dana ini menjadi penolong pertama saat ada kebutuhan mendesak.</small>
+<select id="bulanDarurat" onchange="simpanDarurat()">
+<option value="1">Cadangan 1 bulan</option>
+<option value="3" selected>Cadangan 3 bulan</option>
+<option value="6">Cadangan 6 bulan</option></select>
+<p id="infoDarurat"></p>
+<div class="bar"><div class="fill" id="barDarurat"></div></div>
+<input id="danaDarurat" class="nominal" inputmode="numeric" placeholder="Tambah dana darurat, contoh: 100.000">
+<button onclick="tambahDarurat()">Sisihkan untuk Dana Darurat</button></div>
+
+<div class="card"><h3>🏆 Buat Target Baru</h3>
+<small>Silakan tentukan tujuan dan harganya. Aplikasi akan membantu memperkirakan kemampuan Anda untuk mencapainya.</small>
+<input id="namaTarget" placeholder="Nama target, contoh: Telepon genggam baru">
+<input id="hargaTarget" class="nominal" inputmode="numeric" placeholder="Harga target, contoh: 5.000.000">
+<select id="prioritasTarget">
+<option value="1">Prioritas Tinggi</option>
+<option value="2" selected>Prioritas Sedang</option>
+<option value="3">Prioritas Rendah</option></select>
+<small>Tanggal pencapaian dapat dikosongkan apabila Anda ingin menabung dengan lebih santai.</small>
+<input id="deadlineTarget" type="date">
+<button onclick="tambahTarget()">Simpan Target</button>
+<p id="saranPrioritas"></p></div>
+<div id="daftarTarget"></div>
+
+<div class="card"><h3>🔁 Transaksi Berulang dan Pengingat Tagihan</h3>
+<small>Catat gaji, biaya kos, listrik, internet, atau langganan satu kali. Aplikasi akan mengingatkan Anda setiap bulan.</small>
+<input id="namaRutin" placeholder="Nama, contoh: Biaya internet">
+<select id="jenisRutin"><option value="keluar">Pengeluaran</option><option value="masuk">Pendapatan</option></select>
+<input id="jumlahRutin" class="nominal" inputmode="numeric" placeholder="Nominal, contoh: 300.000">
+<input id="tanggalRutin" type="number" min="1" max="31" placeholder="Tanggal setiap bulan, contoh: 5">
+<select id="dompetRutin"><option>Tunai</option><option>Rekening Bank</option><option>E-Wallet</option></select>
+<button onclick="tambahRutin()">Simpan Transaksi Berulang</button>
+<div id="daftarRutin"></div></div>
+
+<div class="card"><h3>🤝 Utang dan Piutang</h3>
+<small>Catatan ini tidak mengubah saldo Anda. Saldo baru berubah saat Anda mencatat transaksinya secara manual.</small>
+<input id="namaUtang" placeholder="Nama orang, contoh: Budi">
+<select id="jenisUtang">
+<option value="piutang">Orang tersebut berutang kepada saya</option>
+<option value="utang">Saya berutang kepada orang tersebut</option></select>
+<input id="jumlahUtang" class="nominal" inputmode="numeric" placeholder="Nominal, contoh: 200.000">
+<small>Tanggal pengembalian</small>
+<input id="jatuhTempoUtang" type="date">
+<button onclick="tambahUtang()">Simpan Catatan</button>
+<div id="daftarUtang"></div></div>
+</div>
+
+<div id="saran" class="sesi">
+<div class="card"><h3>💡 Rencana Pengelolaan Pendapatan</h3>
+<small>Apabila Anda bingung pendapatan saat ini sebaiknya dikelola bagaimana, isi tiga kolom berikut. Aplikasi akan menyusun pembagiannya untuk Anda.</small>
+<small>Pendapatan Anda per bulan</small>
+<input id="saranPendapatan" class="nominal" inputmode="numeric" placeholder="Contoh: 5.000.000">
+<small>Pengeluaran wajib per bulan (kos, makan pokok, transportasi, tagihan)</small>
+<input id="saranWajib" class="nominal" inputmode="numeric" placeholder="Contoh: 2.500.000">
+<small>Cicilan atau utang yang dibayar per bulan (kosongkan apabila tidak ada)</small>
+<input id="saranCicilan" class="nominal" inputmode="numeric" placeholder="Contoh: 500.000">
+<button onclick="buatSaran()">Buatkan Rencana untuk Saya</button>
+<div id="hasilSaran"></div></div>
+
+<div class="card"><h3>🙋 Tanya Saran</h3>
+<small>Tuliskan kebingungan Anda dengan bahasa sendiri, contohnya: "Saya boros di makanan", "Bagaimana cara mulai menabung", atau "Utang saya banyak".</small>
+<input id="pertanyaanSaran" placeholder="Tulis pertanyaan Anda di sini">
+<button onclick="tanyaSaran()">Minta Saran</button>
+<div id="jawabanSaran"></div></div>
+</div>
+
+<div id="pengaturan" class="sesi">
+<div class="card"><h3>👋 Sapaan</h3>
+<small>Apabila pilihan sebelumnya kurang tepat, Anda dapat mengubahnya di sini.</small>
+<div class="chip">
+<button onclick="pilihGender('laki',true)">👨 Sapa Saya Mas</button>
+<button onclick="pilihGender('perempuan',true)" style="background:#fce7f3;color:#ec4899">👩 Sapa Saya Mbak</button>
+</div></div>
+<div class="card"><h3>🌙 Tampilan</h3>
+<small>Mode gelap membuat tampilan lebih nyaman digunakan pada malam hari.</small>
+<button id="btnGelap" onclick="toggleGelap()">Aktifkan Mode Gelap</button></div>
+<div class="card"><h3>💾 Cadangan dan Pemulihan Data</h3>
+<small>Simpan berkas cadangan secara berkala. Berkas tersebut dapat digunakan untuk memulihkan data apabila Anda berganti telepon.</small>
+<button onclick="backupData()">Unduh Berkas Cadangan</button>
+<small>Pulihkan dari berkas cadangan</small>
+<input type="file" accept=".json" onchange="restoreData(this)"></div>
+<div class="card"><h3>🔐 Keamanan</h3>
+<input id="pinBaru" type="password" inputmode="numeric" maxlength="6" placeholder="PIN baru, 4-6 angka">
+<button onclick="gantiPin()">Ganti PIN</button>
+<button onclick="hapusPin()" style="background:#dc2626">Hapus PIN</button></div>
+<div class="card"><h3>⚠️ Penghapusan Data</h3>
+<small>Seluruh transaksi, anggaran, target, catatan berulang, serta utang dan piutang akan dihapus secara permanen. PIN Anda tidak ikut terhapus.</small>
+<button onclick="hapusSemuaData()" style="background:#dc2626">🗑️ Hapus Seluruh Data</button></div>
+</div>
+
+<div class="nav">
+<button id="btn-home" class="aktif" onclick="buka('home')">🏠<br>Beranda</button>
+<button id="btn-insight" onclick="buka('insight')">📊<br>Analisis</button>
+<button id="btn-target" onclick="buka('target')">🎯<br>Target</button>
+<button id="btn-saran" onclick="buka('saran')">💡<br>Saran</button>
+<button id="btn-pengaturan" onclick="buka('pengaturan')">⚙️<br>Pengaturan</button>
 </div>
 
 <script>
-let data = JSON.parse(localStorage.getItem('ct2_data') || '[]');
-let budget = +localStorage.getItem('ct2_budget') || 0;
-let lihat = false;
-const rp = n => 'Rp' + n.toLocaleString('id-ID');
-const sembunyi = n => lihat ? rp(n) : 'Rp••••••';
-const angka = el => +el.value.replace(/\./g,'') || 0;
+let data=JSON.parse(localStorage.getItem('ct_data')||'[]');
+let set=JSON.parse(localStorage.getItem('ct_set')||'{"budget":0}');
+let targets=JSON.parse(localStorage.getItem('mb_targets')||'[]');
+let rutin=JSON.parse(localStorage.getItem('mb_rutin')||'[]');
+let utangPiutang=JSON.parse(localStorage.getItem('mb_utang')||'[]');
+let darurat=JSON.parse(localStorage.getItem('mb_darurat')||'{"bulan":3}');
+let sembunyi=localStorage.getItem('mb_sembunyi')=='1';
+let gelap=localStorage.getItem('mb_gelap')=='1';
+let panggilan=localStorage.getItem('mb_gender')=='perempuan'?'Mbak':'Mas';
+let editIndex=-1,fotoSementara='';
+const rp=n=>'Rp'+Math.round(n).toLocaleString('id-ID');
+const rpAman=n=>sembunyi?'Rp ••••••':rp(n);
+const formatNominal=n=>n?Number(n).toLocaleString('id-ID'):'';
+const angka=el=>+String(el.value).replace(/\D/g,'')||0;
+const warna=['#16a34a','#f59e0b','#3b82f6','#dc2626','#8b5cf6','#ec4899','#14b8a6','#6b7280'];
+const kategoriMasuk=['Gaji','Freelance','Bonus','Investasi','Hadiah','Lainnya'];
+const kategoriKeluar=['Makanan','Transportasi','Belanja','Tagihan','Hiburan','Kesehatan','Pendidikan','Lainnya'];
+const daftarDompet=['Tunai','Rekening Bank','E-Wallet'];
+if(!set.budgetKategori)set.budgetKategori={};
 
-function formatRibuan(el){
-  let v = el.value.replace(/[^0-9]/g,'');
-  el.value = v ? (+v).toLocaleString('id-ID') : '';
+function sesuaikan(teks){
+if(panggilan=='Mas')return String(teks);
+return String(teks).replace(/\bMas\b/g,'Mbak');
+}
+const alertAsli=window.alert,confirmAsli=window.confirm;
+window.alert=m=>alertAsli(sesuaikan(m));
+window.confirm=m=>confirmAsli(sesuaikan(m));
+function sapaSemua(){
+if(panggilan=='Mas')return;
+let jalan=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+let node;while(node=jalan.nextNode()){
+if(node.parentElement.tagName!='SCRIPT'&&node.parentElement.tagName!='STYLE')
+node.textContent=sesuaikan(node.textContent)}
+document.querySelectorAll('[placeholder]').forEach(el=>el.placeholder=sesuaikan(el.placeholder));
+}
+function pilihGender(g,dariAtur){
+localStorage.setItem('mb_gender',g);
+panggilan=g=='perempuan'?'Mbak':'Mas';
+layarGender.style.display='none';
+if(dariAtur){location.reload();return}
+alert('Terima kasih, '+panggilan+'. Selamat menggunakan Manajer Big Boss.');
+cekKunci();render();
+}
+function terapkanGelap(){
+document.body.classList.toggle('gelap',gelap);
+btnGelap.textContent=gelap?'Nonaktifkan Mode Gelap':'Aktifkan Mode Gelap';
+}
+function toggleGelap(){gelap=!gelap;
+localStorage.setItem('mb_gelap',gelap?'1':'0');terapkanGelap();render()}
+
+document.querySelectorAll('.nominal').forEach(el=>{
+el.addEventListener('input',()=>{el.value=formatNominal(angka(el))})});
+budget.value=formatNominal(set.budget);
+bulanDarurat.value=String(darurat.bulan||3);
+tglTransaksi.value=new Date().toISOString().slice(0,10);
+formBudgetKategori.innerHTML=kategoriKeluar.map(k=>
+'<small>Anggaran '+k+'</small><input id="bk-'+k+'" class="nominalKategori" inputmode="numeric" placeholder="Contoh: 1.000.000" value="'+formatNominal(set.budgetKategori[k]||0)+'">').join('');
+document.querySelectorAll('.nominalKategori').forEach(el=>{
+el.addEventListener('input',()=>{el.value=formatNominal(angka(el))})});
+
+function gantiKategori(){
+let daftar=jenis.value=='masuk'?kategoriMasuk:kategoriKeluar;
+kategori.innerHTML=daftar.map(k=>'<option>'+k+'</option>').join('')}
+function toggleSembunyi(){sembunyi=!sembunyi;
+localStorage.setItem('mb_sembunyi',sembunyi?'1':'0');render()}
+function hapusSemuaData(){
+if(!confirm('Apakah Anda yakin ingin menghapus seluruh data?'))return;
+if(!confirm('Data yang telah dihapus tidak dapat dikembalikan. Lanjutkan?'))return;
+data=[];targets=[];rutin=[];utangPiutang=[];set={budget:0,budgetKategori:{}};budget.value='';
+['ct_data','ct_set','mb_targets','mb_rutin','mb_utang','mb_darurat'].forEach(k=>localStorage.removeItem(k));
+render();alert('Seluruh data telah berhasil dihapus.')}
+
+function backupData(){
+let isi={};
+isi.data=data;
+isi.set=set;
+isi.targets=targets;
+isi.rutin=rutin;
+isi.utangPiutang=utangPiutang;
+isi.darurat=darurat;
+let a=document.createElement('a');
+a.href=URL.createObjectURL(new Blob([JSON.stringify(isi)],{type:'application/json'}));
+a.download='cadangan-manajer-bigboss.json';a.click();
+alert('Berkas cadangan berhasil dibuat. Simpan berkas tersebut di tempat yang aman, ya Mas.');}
+function restoreData(input){
+let berkas=input.files[0];if(!berkas)return;
+let pembaca=new FileReader();
+pembaca.onload=function(){
+try{
+let isi=JSON.parse(pembaca.result);
+if(!Array.isArray(isi.data))throw new Error('format');
+if(!confirm('Data saat ini akan diganti dengan data dari berkas cadangan. Lanjutkan?'))return;
+localStorage.setItem('ct_data',JSON.stringify(isi.data||[]));
+localStorage.setItem('ct_set',JSON.stringify(isi.set||{budget:0}));
+localStorage.setItem('mb_targets',JSON.stringify(isi.targets||[]));
+localStorage.setItem('mb_rutin',JSON.stringify(isi.rutin||[]));
+localStorage.setItem('mb_utang',JSON.stringify(isi.utangPiutang||[]));
+localStorage.setItem('mb_darurat',JSON.stringify(isi.darurat||{bulan:3}));
+alert('Data berhasil dipulihkan.');
+location.reload();
+}catch(e){alert('Berkas tersebut tidak dapat dibaca. Mohon pastikan berkasnya adalah cadangan Manajer Big Boss.')}
+};
+pembaca.readAsText(berkas);}
+
+function bacaFoto(input){
+let berkas=input.files[0];if(!berkas)return;
+let pembaca=new FileReader();
+pembaca.onload=function(){
+let img=new Image();
+img.onload=function(){
+let kanvas=document.createElement('canvas');
+let skala=Math.min(600/img.width,1);
+kanvas.width=img.width*skala;kanvas.height=img.height*skala;
+kanvas.getContext('2d').drawImage(img,0,0,kanvas.width,kanvas.height);
+fotoSementara=kanvas.toDataURL('image/jpeg',0.7);
+alert('Foto struk berhasil dilampirkan.');
+};
+img.src=pembaca.result;
+};
+pembaca.readAsDataURL(berkas);}
+
+function kemampuanBulanan(){
+let perBulan={};
+data.filter(x=>x.ts&&x.jenis!='nabung').forEach(x=>{
+let d=new Date(x.ts),k=d.getFullYear()+'-'+d.getMonth();
+perBulan[k]=(perBulan[k]||0)+(x.jenis=='masuk'?x.jumlah:-x.jumlah)});
+let nilai=Object.values(perBulan).slice(-3);
+if(!nilai.length)return{bulan:0,jumlahBulan:0};
+return{bulan:nilai.reduce((a,b)=>a+b,0)/nilai.length,jumlahBulan:nilai.length};
+}
+function rataPengeluaranBulanan(){
+let perBulan={};
+data.filter(x=>x.ts&&x.jenis=='keluar').forEach(x=>{
+let d=new Date(x.ts),k=d.getFullYear()+'-'+d.getMonth();
+perBulan[k]=(perBulan[k]||0)+x.jumlah});
+let nilai=Object.values(perBulan).slice(-3);
+return nilai.length?nilai.reduce((a,b)=>a+b,0)/nilai.length:0;
+}
+function rataPendapatanBulanan(){
+let perBulan={};
+data.filter(x=>x.ts&&x.jenis=='masuk').forEach(x=>{
+let d=new Date(x.ts),k=d.getFullYear()+'-'+d.getMonth();
+perBulan[k]=(perBulan[k]||0)+x.jumlah});
+let nilai=Object.values(perBulan).slice(-3);
+return nilai.length?nilai.reduce((a,b)=>a+b,0)/nilai.length:0;
+}
+function kalimatDukungan(p,nama){
+if(p>=100)return'🏆 Selamat, Mas. Target '+nama+' telah tercapai sepenuhnya. Kerja keras Anda terbayar, silakan wujudkan rencana tersebut.';
+if(p>=90)return'🔥 Sedikit lagi, Mas. Tabungan Anda sudah mencapai '+p.toFixed(0)+'%. Tetap semangat ya, garis akhirnya sudah terlihat.';
+if(p>=75)return'💪 Perkembangan yang sangat baik, Mas. Anda sudah melewati tiga perempat perjalanan menuju '+nama+'.';
+if(p>=50)return'🚀 Anda sudah berada di pertengahan jalan, Mas. Bagian tersulit biasanya adalah memulai, dan Anda sudah melewatinya.';
+if(p>=25)return'🌱 Tabungan Anda sudah mencapai '+p.toFixed(0)+'%. Pelan-pelan saja, yang penting tetap konsisten ya, Mas.';
+if(p>0)return'✨ Langkah pertama sudah Anda ambil, Mas. Tabungan telah terkumpul '+p.toFixed(0)+'%. Selanjutnya, biarkan konsistensi yang bekerja.';
+return'🎯 Target '+nama+' sudah ditetapkan, Mas. Langkah berikutnya sederhana: mulai menyisihkan dana, berapa pun nominalnya.';
+}
+function tambahTarget(){
+if(!namaTarget.value||!angka(hargaTarget))return alert('Mohon lengkapi nama target dan harganya terlebih dahulu.');
+targets.push({id:Date.now(),nama:namaTarget.value,harga:angka(hargaTarget),
+terkumpul:0,deadline:deadlineTarget.value,prioritas:+prioritasTarget.value});
+namaTarget.value='';hargaTarget.value='';deadlineTarget.value='';
+simpanTargets();render();alert('Target berhasil disimpan. Silakan periksa analisisnya di bawah ini.')}
+function tambahDana(id){
+let el=document.getElementById('dana-'+id),n=angka(el);
+if(!n)return alert('Mohon masukkan nominal dana terlebih dahulu.');
+let t=targets.find(x=>x.id==id);t.terkumpul+=n;
+data.push({jenis:'nabung',kategori:'Target',ket:'Tabungan untuk '+t.nama,jumlah:n,
+tgl:new Date().toLocaleDateString('id-ID'),ts:Date.now(),targetId:id,dompet:'Tunai'});
+simpanTargets();render();
+alert(kalimatDukungan(t.terkumpul/t.harga*100,t.nama));}
+function hapusTarget(id){
+if(!confirm('Apakah target ini akan dihapus? Dana yang telah terkumpul akan kembali ke saldo Anda.'))return;
+data=data.filter(x=>x.targetId!=id);
+targets=targets.filter(x=>x.id!=id);
+simpanTargets();render()}
+function simpanTargets(){localStorage.setItem('mb_targets',JSON.stringify(targets))}
+function renderTargets(){
+let mampu=kemampuanBulanan();
+let urut=targets.slice().sort((a,b)=>(a.prioritas||2)-(b.prioritas||2));
+let utama=urut.find(t=>t.terkumpul<t.harga);
+saranPrioritas.textContent=utama?'Saran kami, dahulukan target "'+utama.nama+'" karena prioritasnya paling tinggi di antara target yang belum tercapai.':'';
+daftarTarget.innerHTML=urut.map(t=>{
+let sisa=Math.max(t.harga-t.terkumpul,0);
+let p=Math.min(t.terkumpul/t.harga*100,100);
+let namaPrioritas=t.prioritas==1?'🔴 Prioritas Tinggi':t.prioritas==3?'🟢 Prioritas Rendah':'🟡 Prioritas Sedang';
+let analisis='';
+if(sisa<=0)analisis='Target ini telah terpenuhi sepenuhnya. Anda dapat segera mewujudkannya.';
+else if(mampu.jumlahBulan==0||mampu.bulan<=0)
+analisis='Data keuangan Anda belum mencukupi untuk diperkirakan secara akurat. Sambil mencatat transaksi secara rutin, Anda dapat mempertimbangkan patokan berikut: menyisihkan '+rp(sisa/6)+' per bulan akan mencapai target dalam 6 bulan, sedangkan '+rp(sisa/12)+' per bulan akan mencapainya dalam 12 bulan. Pilih tempo yang paling nyaman untuk Anda.';
+else{
+let bulan=Math.ceil(sisa/mampu.bulan);
+let eta=new Date();eta.setMonth(eta.getMonth()+bulan);
+analisis='Berdasarkan pola keuangan Anda, rata-rata sisa dana Anda adalah '+rpAman(mampu.bulan)+' per bulan. Apabila seluruh sisa dana tersebut dialokasikan untuk target ini, '+t.nama+' diperkirakan tercapai dalam '+bulan+' bulan, yaitu sekitar '+eta.toLocaleDateString('id-ID',{month:'long',year:'numeric'})+'.';
+}
+let saran='';
+if(sisa>0&&t.deadline){
+let hari=Math.ceil((new Date(t.deadline)-new Date())/86400000);
+if(hari>0){
+saran='<br><br>⏰ Target Anda direncanakan tercapai pada '+new Date(t.deadline).toLocaleDateString('id-ID')+', atau '+hari+' hari lagi. Agar tetap sesuai rencana, Anda dapat menyisihkan <b>'+rpAman(sisa/hari)+' per hari</b>, <b>'+rpAman(sisa/hari*7)+' per minggu</b>, atau <b>'+rpAman(sisa/hari*30)+' per bulan</b>.';
+if(mampu.bulan>0&&sisa/hari*30>mampu.bulan)
+saran+='<br><br>Sebagai bahan pertimbangan, jumlah tersebut berada di atas rata-rata sisa dana Anda, yaitu '+rpAman(mampu.bulan)+' per bulan. Tidak perlu memaksakan diri; Anda dapat menggeser tanggal target, menambah penghasilan, atau mengurangi pengeluaran secara bertahap.';
+}else saran='<br><br>⏰ Tanggal target Anda telah terlewati. Anda dapat memperbaruinya atau tetap melanjutkan tabungan dengan tempo yang lebih nyaman.';
+}else if(sisa>0){
+saran='<br><br>📌 Berikut pilihan tempo menabung untuk Anda:<br>🐢 Santai selama 12 bulan: '+rpAman(sisa/12)+' per bulan<br>🚶 Normal selama 6 bulan: '+rpAman(sisa/6)+' per bulan<br>🏃 Lebih cepat selama 3 bulan: '+rpAman(sisa/3)+' per bulan<br><br>Pilih yang paling sesuai dengan kondisi Anda saat ini.';
+}
+return '<div class="card"><h3>🎯 '+t.nama+'</h3><small>'+namaPrioritas+'</small>'+
+'<p><b>'+rpAman(t.terkumpul)+'</b> dari '+rpAman(t.harga)+' ('+p.toFixed(0)+'%)'+
+(sisa>0?'<br><small>Kekurangan dana: '+rpAman(sisa)+'</small>':'')+'</p>'+
+'<div class="bar"><div class="fill" style="width:'+p+'%"></div></div>'+
+'<div class="analisis">🧠 <b>Analisis Kemampuan Anda:</b><br>'+analisis+saran+'</div>'+
+'<p class="dukungan">'+kalimatDukungan(p,t.nama)+'</p>'+
+(sisa>0?'<input id="dana-'+t.id+'" class="nominalTarget" inputmode="numeric" placeholder="Tambah dana, contoh: 100.000">'+
+'<button onclick="tambahDana('+t.id+')">💰 Sisihkan untuk Target Ini</button>':'')+
+'<button onclick="hapusTarget('+t.id+')" style="background:#fee2e2;color:#dc2626">Hapus Target</button></div>';
+}).join('')||'<div class="card"><small>Belum ada target yang dibuat. Silakan buat target pertama Anda melalui formulir di atas.</small></div>';
+document.querySelectorAll('.nominalTarget').forEach(el=>{
+el.addEventListener('input',()=>{el.value=formatNominal(angka(el))})});
 }
 
-let budgetInput = document.getElementById('budget');
-budgetInput.value = budget ? budget.toLocaleString('id-ID') : '';
-document.getElementById('tgl').textContent = new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+function simpanDarurat(){
+darurat.bulan=+bulanDarurat.value;
+localStorage.setItem('mb_darurat',JSON.stringify(darurat));render()}
+function tambahDarurat(){
+let n=angka(danaDarurat);
+if(!n)return alert('Mohon masukkan nominal dana darurat terlebih dahulu.');
+data.push({jenis:'nabung',kategori:'Dana Darurat',ket:'Tabungan dana darurat',jumlah:n,
+tgl:new Date().toLocaleDateString('id-ID'),ts:Date.now(),dompet:'Tunai'});
+danaDarurat.value='';render();
+alert('Dana darurat berhasil ditambahkan. Langkah yang bijak, Mas.');}
+function renderDarurat(){
+let kebutuhan=rataPengeluaranBulanan()*(darurat.bulan||3);
+let terkumpul=data.filter(x=>x.kategori=='Dana Darurat').reduce((a,b)=>a+b.jumlah,0);
+let p=kebutuhan?Math.min(terkumpul/kebutuhan*100,100):0;
+barDarurat.style.width=p+'%';
+infoDarurat.innerHTML=kebutuhan?
+'Dana terkumpul: <b>'+rpAman(terkumpul)+'</b> dari kebutuhan <b>'+rpAman(kebutuhan)+'</b> ('+p.toFixed(0)+'%).<br><small>Kebutuhan tersebut setara dengan rata-rata pengeluaran Anda selama '+(darurat.bulan||3)+' bulan.</small>':
+'Kebutuhan dana darurat belum dapat dihitung karena data pengeluaran Anda belum mencukupi. Anda tetap dapat mulai menyisihkan dana dari sekarang.';
+}
 
-function hashPIN(teks){
-  let h = 0, s = 'cuantrack' + teks;
-  for(let i=0;i<s.length;i++){ h = ((h<<5)-h+s.charCodeAt(i))|0; }
-  return 'pin' + h;
+function tambahRutin(){
+if(!namaRutin.value||!angka(jumlahRutin)||!tanggalRutin.value)
+return alert('Mohon lengkapi nama, nominal, dan tanggal transaksi berulang.');
+rutin.push({id:Date.now(),nama:namaRutin.value,jenis:jenisRutin.value,
+jumlah:angka(jumlahRutin),tanggal:Math.min(+tanggalRutin.value,31),
+dompet:dompetRutin.value,terakhir:''});
+namaRutin.value='';jumlahRutin.value='';tanggalRutin.value='';
+localStorage.setItem('mb_rutin',JSON.stringify(rutin));render();
+alert('Transaksi berulang berhasil disimpan. Kami akan mengingatkan Anda setiap bulan.');}
+function prosesRutin(id,catat){
+let r=rutin.find(x=>x.id==id);if(!r)return;
+let now=new Date();
+r.terakhir=now.getFullYear()+'-'+now.getMonth();
+if(catat)data.push({jenis:r.jenis,kategori:r.jenis=='masuk'?'Gaji':'Tagihan',
+ket:r.nama,jumlah:r.jumlah,tgl:now.toLocaleDateString('id-ID'),
+ts:Date.now(),dompet:r.dompet});
+localStorage.setItem('mb_rutin',JSON.stringify(rutin));render();
+if(catat)alert('Transaksi "'+r.nama+'" berhasil dicatat.');}
+function hapusRutin(id){
+if(!confirm('Apakah transaksi berulang ini akan dihapus?'))return;
+rutin=rutin.filter(x=>x.id!=id);
+localStorage.setItem('mb_rutin',JSON.stringify(rutin));render()}
+function renderRutin(){
+let now=new Date(),kunci=now.getFullYear()+'-'+now.getMonth();
+let jatuhTempo=rutin.filter(r=>now.getDate()>=r.tanggal&&r.terakhir!=kunci);
+pengingatRutin.innerHTML=jatuhTempo.map(r=>
+'<div class="card" style="background:#fff7ed;color:#111"><h3>⏰ Pengingat Tagihan</h3>'+
+'<p><b>'+r.nama+'</b> sebesar <b>'+rpAman(r.jumlah)+'</b> sudah memasuki tanggalnya bulan ini.</p>'+
+'<div class="chip"><button onclick="prosesRutin('+r.id+',true)">Catat Sekarang</button>'+
+'<button onclick="prosesRutin('+r.id+',false)" style="background:#f3f4f6;color:#111">Lewati Bulan Ini</button></div></div>').join('');
+daftarRutin.innerHTML=rutin.map(r=>
+'<div class="item"><div><b>'+r.nama+'</b><br><small>'+(r.jenis=='masuk'?'Pendapatan':'Pengeluaran')+' • Setiap tanggal '+r.tanggal+' • '+r.dompet+'</small></div>'+
+'<div><b>'+rpAman(r.jumlah)+'</b><button class="hapus" onclick="hapusRutin('+r.id+')">🗑️</button></div></div>').join('')
+||'<small>Belum ada transaksi berulang.</small>';
 }
-if(!localStorage.getItem('ct3_pin')){
-  document.getElementById('teksKunci').textContent = 'Bikin PIN baru lu (4-6 angka)';
+
+function tambahUtang(){
+if(!namaUtang.value||!angka(jumlahUtang))
+return alert('Mohon lengkapi nama dan nominal terlebih dahulu.');
+utangPiutang.push({id:Date.now(),nama:namaUtang.value,jenis:jenisUtang.value,
+jumlah:angka(jumlahUtang),jatuhTempo:jatuhTempoUtang.value,lunas:false});
+namaUtang.value='';jumlahUtang.value='';jatuhTempoUtang.value='';
+localStorage.setItem('mb_utang',JSON.stringify(utangPiutang));render();
+alert('Catatan utang dan piutang berhasil disimpan.');}
+function lunasiUtang(id){
+let u=utangPiutang.find(x=>x.id==id);if(u)u.lunas=!u.lunas;
+localStorage.setItem('mb_utang',JSON.stringify(utangPiutang));render()}
+function hapusUtang(id){
+if(!confirm('Apakah catatan ini akan dihapus?'))return;
+utangPiutang=utangPiutang.filter(x=>x.id!=id);
+localStorage.setItem('mb_utang',JSON.stringify(utangPiutang));render()}
+function renderUtang(){
+daftarUtang.innerHTML=utangPiutang.map(u=>{
+let lewat=u.jatuhTempo&&!u.lunas&&new Date(u.jatuhTempo)<new Date();
+return '<div class="item"><div><b>'+u.nama+'</b><br><small>'+
+(u.jenis=='piutang'?'Berutang kepada Anda':'Anda berutang kepadanya')+
+(u.jatuhTempo?' • Pengembalian '+new Date(u.jatuhTempo).toLocaleDateString('id-ID'):'')+
+(u.lunas?' • ✅ Lunas':lewat?' • ⚠️ Melewati tanggal pengembalian':'')+
+'</small></div><div><b>'+rpAman(u.jumlah)+'</b>'+
+'<button class="edit" onclick="lunasiUtang('+u.id+')">'+(u.lunas?'↩️':'✅')+'</button>'+
+'<button class="hapus" onclick="hapusUtang('+u.id+')">🗑️</button></div></div>'}).join('')
+||'<small>Belum ada catatan utang dan piutang.</small>';
 }
-function bukaKunci(){
-  let p = document.getElementById('pin').value.trim();
-  if(p.length < 4) return alert('PIN minimal 4 angka bro');
-  let h = hashPIN(p);
-  let tersimpan = localStorage.getItem('ct3_pin');
-  if(!tersimpan){
-    localStorage.setItem('ct3_pin', h);
-    alert('PIN kesimpan. Inget-inget ya bro!');
-  } else if(h !== tersimpan){
-    document.getElementById('pin').value = '';
-    return alert('PIN salah bro, coba lagi');
-  }
-  document.getElementById('pin').value = '';
-  document.getElementById('kunciLayar').style.display = 'none';
-  document.getElementById('app').style.display = 'block';
-  render();
+
+function renderSaran(){
+if(!saranPendapatan.value&&rataPendapatanBulanan()>0)
+saranPendapatan.value=formatNominal(Math.round(rataPendapatanBulanan()));
+if(!saranWajib.value&&rataPengeluaranBulanan()>0)
+saranWajib.value=formatNominal(Math.round(rataPengeluaranBulanan()));
 }
-function kunciLagi(){
-  document.getElementById('app').style.display = 'none';
-  document.getElementById('kunciLayar').style.display = 'flex';
-  document.getElementById('teksKunci').textContent = 'Masukin PIN lu';
+function buatSaran(){
+let pendapatan=angka(saranPendapatan),wajib=angka(saranWajib),cicilan=angka(saranCicilan);
+if(!pendapatan)return alert('Mohon isi pendapatan bulanan Anda terlebih dahulu.');
+let sisa=pendapatan-wajib-cicilan;
+let persenWajib=wajib/pendapatan*100,persenCicilan=cicilan/pendapatan*100;
+let html='<div class="analisis">🧠 <b>Rencana untuk Anda, Mas:</b><br><br>';
+if(sisa<=0){
+html+='Kondisi Anda saat ini sedang <b>defisit</b>, artinya pengeluaran wajib dan cicilan sudah menghabiskan seluruh pendapatan. Ini bukan akhir segalanya, tetapi memang perlu ditangani lebih dulu.<br><br>'+
+'<b>Urutan langkahnya:</b><br>'+
+'1. Periksa pengeluaran wajib satu per satu, cari yang masih dapat dikurangi, misalnya langganan yang jarang digunakan.<br>'+
+'2. Untuk sementara, hentikan pengeluaran keinginan sampai ada sisa dana.<br>'+
+'3. Apabila cicilan terasa berat, pertimbangkan membicarakannya dengan pihak pemberi pinjaman sebelum menunggak.<br>'+
+'4. Cari tambahan penghasilan kecil terlebih dahulu, tidak harus langsung besar.';
+}else{
+let masaDepan=sisa*0.6,keinginan=sisa*0.4;
+let danaDaruratSaran=masaDepan*0.5,tabungan=masaDepan*0.5;
+html+='Dari pendapatan <b>'+rp(pendapatan)+'</b>, setelah pengeluaran wajib dan cicilan, sisa dana Anda adalah <b>'+rp(sisa)+'</b> per bulan. Berikut pembagian yang kami sarankan:<br><br>'+
+'🏠 <b>Kebutuhan wajib:</b> '+rp(wajib)+' ('+persenWajib.toFixed(0)+'% dari pendapatan)<br>'+
+(cicilan?'💳 <b>Cicilan:</b> '+rp(cicilan)+' ('+persenCicilan.toFixed(0)+'%)<br>':'')+
+'🛟 <b>Dana darurat:</b> '+rp(danaDaruratSaran)+' per bulan<br>'+
+'🎯 <b>Tabungan dan target:</b> '+rp(tabungan)+' per bulan<br>'+
+'🎉 <b>Keinginan dan hiburan:</b> '+rp(keinginan)+' per bulan<br><br>'+
+'<b>Urutan prioritasnya:</b><br>'+
+'1. Sisihkan dana darurat dan tabungan <b>di awal</b> saat pendapatan diterima, bukan menunggu sisa di akhir bulan.<br>'+
+'2. Gunakan jatah keinginan dengan tenang, karena jumlahnya sudah Anda tentukan sendiri.<br>'+
+'3. Apabila jatah keinginan habis, tunggu bulan berikutnya. Di sinilah biasanya keuangan mulai terasa terkendali.';
 }
-function toggleLihat(){
-  lihat = !lihat;
-  document.getElementById('mata').textContent = lihat ? '🙈' : '👁️';
-  render();
+if(persenWajib>60)html+='<br><br>⚠️ Sebagai catatan, pengeluaran wajib Anda sudah mencapai '+persenWajib.toFixed(0)+'% dari pendapatan. Idealnya di bawah 50%. Tidak perlu diubah sekaligus, kurangi satu pos terbesar terlebih dahulu.';
+if(persenCicilan>30)html+='<br><br>⚠️ Cicilan Anda mencapai '+persenCicilan.toFixed(0)+'% dari pendapatan, di atas batas aman 30%. Selama cicilan belum berkurang, sebaiknya hindari utang baru ya, Mas.';
+let per={};data.filter(x=>x.jenis=='keluar').forEach(x=>per[x.kategori]=(per[x.kategori]||0)+x.jumlah);
+let terbesar=Object.entries(per).sort((a,b)=>b[1]-a[1])[0];
+if(terbesar)html+='<br><br>📌 Berdasarkan catatan Anda, pengeluaran terbesar adalah kategori <b>'+terbesar[0]+'</b> sebesar '+rp(terbesar[1])+'. Apabila ingin berhemat, kategori inilah yang paling terasa dampaknya.';
+html+='</div>';
+hasilSaran.innerHTML=html;sapaSemua();
 }
-function gantiJenis(){
-  document.getElementById('kategori').innerHTML =
-    document.getElementById('jenis').value == 'masuk'
-    ? '<option>Gaji</option><option>Uang Saku</option><option>Freelance</option><option>Lainnya</option>'
-    : '<option>Transportasi</option><option>Makan/Minum</option><option>Jajan</option><option>Bayar</option><option>Beli</option><option>Lainnya</option>';
+function tanyaSaran(){
+let t=pertanyaanSaran.value.toLowerCase();
+if(!t)return alert('Silakan tuliskan pertanyaan Anda terlebih dahulu.');
+let jawab='';
+if(t.includes('utang')||t.includes('cicilan')||t.includes('pinjam'))
+jawab='Untuk urusan utang, urutannya begini, Mas: catat semua utang beserta tanggalnya di menu Target, lunasi yang bunganya paling besar atau yang paling mendesak terlebih dahulu, lalu hindari utang baru selama prosesnya. Sedikit demi sedikit tidak apa-apa, yang penting bergerak.';
+else if(t.includes('nabung')||t.includes('menabung')||t.includes('tabungan')||t.includes('simpan'))
+jawab='Cara menabung yang paling awet adalah menyisihkan di awal, bukan menunggu sisa. Mulailah dari jumlah kecil yang tidak terasa berat, misalnya 5% dari pendapatan, lalu naikkan perlahan. Anda dapat langsung mencobanya melalui fitur Target atau Dana Darurat di aplikasi ini.';
+else if(t.includes('boros')||t.includes('habis')||t.includes('jajan')||t.includes('makan'))
+jawab='Biasanya uang habis bukan karena satu pengeluaran besar, melainkan banyak pengeluaran kecil. Coba periksa grafik kategori di menu Analisis, lalu tetapkan anggaran khusus untuk kategori terbesar Anda. Beri diri Anda jatah jajan yang jelas, supaya tetap bisa menikmati tanpa rasa bersalah.';
+else if(t.includes('investasi')||t.includes('saham')||t.includes('reksa'))
+jawab='Sebelum berinvestasi, pastikan dua hal ini aman terlebih dahulu: dana darurat dan utang berbunga tinggi. Setelah keduanya beres, barulah investasi masuk akal, dimulai dari nominal kecil dan instrumen yang Anda pahami. Hindari tawaran keuntungan besar dalam waktu singkat, itu tanda bahaya.';
+else if(t.includes('pendapatan')||t.includes('gaji')||t.includes('kecil')||t.includes('bingung')||t.includes('mulai'))
+jawab='Tidak apa-apa merasa bingung, Mas, hampir semua orang memulainya dari titik yang sama. Langkah pertamanya sederhana: catat semua pendapatan dan pengeluaran selama satu bulan, tetapkan anggaran, lalu sisihkan sedikit untuk dana darurat. Gunakan rencana pengelolaan pendapatan di atas, angkanya akan kami bantu susunkan.';
+else
+jawab='Pertanyaan yang baik, Mas. Secara umum, urutan pengelolaan keuangan yang sehat adalah: penuhi kebutuhan wajib, lunasi utang berbunga tinggi, bangun dana darurat, capai target tabungan, barulah sisanya untuk keinginan dan investasi. Apabila Anda berkenan, coba tuliskan pertanyaannya dengan kata kunci seperti utang, menabung, boros, atau investasi agar saran kami lebih tepat.';
+jawabanSaran.innerHTML='<div class="dukungan" style="margin-top:10px">💬 '+jawab+'</div>';
+sapaSemua();
 }
-function simpanBudget(){
-  budget = angka(budgetInput);
-  localStorage.setItem('ct2_budget', budget);
-  render();
-  alert('Budget kesimpan: ' + rp(budget));
-}
+
+function hashPin(pin){let h=0;for(let c of pin)h=(h*31+c.charCodeAt(0))>>>0;return String(h)}
+function cekKunci(){teksKunci.textContent=localStorage.getItem('mb_pin')?'Silakan masukkan PIN Anda':'Silakan buat PIN baru terlebih dahulu';
+layarKunci.style.display='flex';pinInput.value='';sapaSemua()}
+function bukaKunci(){let pin=pinInput.value;
+if(pin.length<4)return alert('PIN harus terdiri dari minimal 4 angka.');
+let tersimpan=localStorage.getItem('mb_pin');
+if(!tersimpan){localStorage.setItem('mb_pin',hashPin(pin));alert('PIN Anda berhasil disimpan.')}
+else if(hashPin(pin)!==tersimpan)return alert('PIN yang Anda masukkan tidak sesuai. Silakan coba kembali.');
+layarKunci.style.display='none';pinInput.value=''}
+function gantiPin(){if(pinBaru.value.length<4)return alert('PIN baru harus terdiri dari minimal 4 angka.');
+localStorage.setItem('mb_pin',hashPin(pinBaru.value));pinBaru.value='';alert('PIN Anda berhasil diganti.')}
+function hapusPin(){if(confirm('Apakah Anda yakin ingin menghapus PIN?')){
+localStorage.removeItem('mb_pin');alert('PIN Anda telah dihapus.')}}
+
+function nominalCepat(n){jml.value=formatNominal(angka(jml)+n)}
+function buka(id){
+document.querySelectorAll('.sesi').forEach(x=>x.classList.remove('aktif'));
+document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('aktif'));
+document.getElementById(id).classList.add('aktif');
+document.getElementById('btn-'+id).classList.add('aktif');render()}
+function simpanBudget(){set.budget=angka(budget);
+localStorage.setItem('ct_set',JSON.stringify(set));render();alert('Anggaran bulanan berhasil disimpan.')}
+function simpanBudgetKategori(){
+kategoriKeluar.forEach(k=>{
+set.budgetKategori[k]=angka(document.getElementById('bk-'+k))});
+localStorage.setItem('ct_set',JSON.stringify(set));render();
+alert('Anggaran per kategori berhasil disimpan.');}
 function tambah(){
-  let ket = document.getElementById('ket');
-  let jml = document.getElementById('jml');
-  if(!ket.value || !angka(jml)) return alert('Isi keterangan sama jumlahnya dulu bro');
-  let now = new Date();
-  data.push({
-    jenis: document.getElementById('jenis').value,
-    kategori: document.getElementById('kategori').value,
-    ket: ket.value,
-    jumlah: angka(jml),
-    waktu: now.toLocaleDateString('id-ID') + ' • ' + now.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})
-  });
-  ket.value = ''; jml.value = '';
-  render();
+if(!ket.value||!angka(jml))return alert('Mohon lengkapi keterangan dan nominal transaksi terlebih dahulu.');
+let tanggal=tglTransaksi.value?new Date(tglTransaksi.value+'T12:00:00'):new Date();
+let isi={jenis:jenis.value,kategori:kategori.value,ket:ket.value,jumlah:angka(jml),
+tgl:tanggal.toLocaleDateString('id-ID'),ts:tanggal.getTime(),
+dompet:dompet.value,catatan:catatan.value,foto:fotoSementara};
+if(editIndex>=0){
+let lama=data[editIndex];
+isi.targetId=lama.targetId;
+if(!isi.foto)isi.foto=lama.foto||'';
+data[editIndex]=isi;
+alert('Transaksi berhasil diperbarui.');
+}else data.push(isi);
+batalEdit();render()}
+function editTransaksi(i){
+let x=data[i];if(!x||x.jenis=='nabung')return;
+editIndex=i;
+jenis.value=x.jenis;gantiKategori();kategori.value=x.kategori;
+dompet.value=x.dompet||'Tunai';ket.value=x.ket;
+jml.value=formatNominal(x.jumlah);catatan.value=x.catatan||'';
+fotoSementara=x.foto||'';
+tglTransaksi.value=x.ts?new Date(x.ts).toISOString().slice(0,10):new Date().toISOString().slice(0,10);
+judulForm.textContent='✏️ Ubah Transaksi';
+btnSimpan.textContent='Simpan Perubahan';
+btnBatalEdit.style.display='block';
+buka('home');window.scrollTo(0,0);}
+function batalEdit(){
+editIndex=-1;fotoSementara='';
+ket.value='';jml.value='';catatan.value='';fotoInput.value='';
+tglTransaksi.value=new Date().toISOString().slice(0,10);
+judulForm.textContent='+ Tambah Transaksi';
+btnSimpan.textContent='Simpan Transaksi';
+btnBatalEdit.style.display='none';}
+function hapus(i){
+let x=data[i];
+if(!confirm('Apakah transaksi ini akan dihapus?'))return;
+if(x.jenis=='nabung'&&x.targetId){
+let t=targets.find(t=>t.id==x.targetId);
+if(t){t.terkumpul=Math.max(t.terkumpul-x.jumlah,0);simpanTargets()}}
+data.splice(i,1);render()}
+function splitBill(){let t=angka(splitTotal),o=+splitOrang.value;
+hasilSplit.textContent=t&&o?'Setiap orang membayar: '+rp(t/o):'Mohon lengkapi total tagihan dan jumlah orang terlebih dahulu.'}
+function hitungFreelance(){let t=angka(targetUang),p=+jmlProyek.value;
+hasilFreelance.textContent=t&&p?'Tarif minimum per proyek: '+rp(t/p)+'. Di bawah jumlah tersebut, target penghasilan Anda akan lebih sulit tercapai.':'Mohon lengkapi target penghasilan dan jumlah proyek terlebih dahulu.'}
+function exportCSV(){
+let csv='Tanggal,Jenis,Kategori,Dompet,Keterangan,Catatan,Jumlah\n'+data.map(x=>[x.tgl,x.jenis,x.kategori,x.dompet||'Tunai','"'+x.ket+'"','"'+(x.catatan||'')+'"',x.jumlah].join(',')).join('\n');
+let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+a.download='manajer bigboss.csv';a.click()}
+
+function gambarDonat(per,keluar){
+let c=donat.getContext('2d');c.clearRect(0,0,320,320);
+let entries=Object.entries(per).sort((a,b)=>b[1]-a[1]);
+if(!keluar){c.fillStyle='#999';c.font='16px Arial';c.textAlign='center';
+c.fillText('Belum ada pengeluaran',160,160);legenda.innerHTML='';return}
+let mulai=-Math.PI/2;
+entries.forEach(([k,v],i)=>{
+let sudut=v/keluar*Math.PI*2;
+c.beginPath();c.moveTo(160,160);c.arc(160,160,130,mulai,mulai+sudut);
+c.closePath();c.fillStyle=warna[i%warna.length];c.fill();mulai+=sudut});
+c.beginPath();c.arc(160,160,75,0,Math.PI*2);c.fillStyle=gelap?'#1e293b':'#fff';c.fill();
+c.fillStyle=gelap?'#f1f5f9':'#111';c.font='bold 15px Arial';c.textAlign='center';
+c.fillText(sembunyi?'Rp ••••••':rp(keluar),160,165);
+legenda.innerHTML=entries.map(([k,v],i)=>
+'<div class="legenda"><span><span class="titik" style="background:'+warna[i%warna.length]+'"></span>'+k+'</span><b>'+rpAman(v)+' ('+(v/keluar*100).toFixed(0)+'%)</b></div>').join('');
 }
-function hapusSatu(i){
-  if(confirm('Hapus catatan ini bro?')){ data.splice(i,1); render(); }
+function gambarBatang(){
+let c=batang.getContext('2d');c.clearRect(0,0,340,220);
+let hari=[],nilai=[];
+for(let i=6;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);
+hari.push(d.toLocaleDateString('id-ID',{weekday:'short'}));
+nilai.push(data.filter(x=>x.jenis=='keluar'&&x.ts&&
+new Date(x.ts).toDateString()==d.toDateString()).reduce((a,b)=>a+b.jumlah,0))}
+let maks=Math.max(...nilai,1);
+nilai.forEach((v,i)=>{
+let h=v/maks*150,x=15+i*46;
+c.fillStyle=v==maks&&v>0?'#dc2626':'#16a34a';
+c.fillRect(x,180-h,32,h);
+c.fillStyle=gelap?'#f1f5f9':'#111';c.font='11px Arial';c.textAlign='center';
+c.fillText(hari[i],x+16,198);
+if(v&&!sembunyi)c.fillText((v/1000)+'rb',x+16,172-h)});
 }
-function hapusSemua(){
-  if(confirm('Yakin hapus SEMUA data? PIN lu tetep kesimpan kok')){
-    data = []; budget = 0; budgetInput.value = '';
-    localStorage.removeItem('ct2_data');
-    localStorage.removeItem('ct2_budget');
-    render();
-  }
+function renderKalender(){
+let now=new Date(),jumlahHari=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
+let perHari={};
+data.filter(x=>x.jenis=='keluar'&&x.ts&&new Date(x.ts).getMonth()==now.getMonth()&&new Date(x.ts).getFullYear()==now.getFullYear())
+.forEach(x=>{let t=new Date(x.ts).getDate();perHari[t]=(perHari[t]||0)+x.jumlah});
+let maks=Math.max(...Object.values(perHari),1);
+let html=['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(h=>'<div><b>'+h+'</b></div>').join('');
+let awal=(new Date(now.getFullYear(),now.getMonth(),1).getDay()+6)%7;
+for(let i=0;i<awal;i++)html+='<div style="background:transparent"></div>';
+for(let t=1;t<=jumlahHari;t++){
+let v=perHari[t]||0;
+let warnaHari=v==0?'#dcfce7':v/maks>0.66?'#fecaca':v/maks>0.33?'#fed7aa':'#fef9c3';
+html+='<div title="'+rp(v)+'" style="background:'+warnaHari+'">'+t+(v&&!sembunyi?'<br><small>'+(v/1000)+'rb</small>':'')+'</div>';
 }
+kalender.innerHTML=html;
+}
+function renderLaporan(){
+let now=new Date();
+function totalKeluar(bulan,tahun){
+return data.filter(x=>x.jenis=='keluar'&&x.ts&&new Date(x.ts).getMonth()==bulan&&new Date(x.ts).getFullYear()==tahun)
+.reduce((a,b)=>a+b.jumlah,0)}
+let ini=totalKeluar(now.getMonth(),now.getFullYear());
+let laluTanggal=new Date(now.getFullYear(),now.getMonth()-1,1);
+let lalu=totalKeluar(laluTanggal.getMonth(),laluTanggal.getFullYear());
+if(!lalu){laporanBulanan.textContent='Data bulan sebelumnya belum tersedia, sehingga perbandingan belum dapat dibuat. Terus catat transaksi Anda, laporan ini akan semakin bermanfaat.';return}
+let selisih=ini-lalu,persen=Math.abs(selisih/lalu*100).toFixed(0);
+laporanBulanan.innerHTML='Pengeluaran bulan ini sebesar <b>'+rpAman(ini)+'</b>, sedangkan bulan lalu sebesar <b>'+rpAman(lalu)+'</b>.<br><br>'+
+(selisih>0?'Artinya, pengeluaran Anda naik '+persen+'%. Tidak perlu panik, cukup periksa kategori terbesar pada grafik di atas dan kurangi secara perlahan.':
+selisih<0?'Kabar baik, pengeluaran Anda turun '+persen+'%. Pertahankan kebiasaan baik ini, ya Mas.':
+'Pengeluaran Anda sama persis dengan bulan lalu. Konsistensi yang baik.');
+}
+function renderBudgetKategori(bulanIni){
+infoBudgetKategori.innerHTML=kategoriKeluar.filter(k=>set.budgetKategori[k]>0).map(k=>{
+let terpakai=bulanIni.filter(x=>x.jenis=='keluar'&&x.kategori==k).reduce((a,b)=>a+b.jumlah,0);
+let batas=set.budgetKategori[k],p=Math.min(terpakai/batas*100,100);
+return '<p><b>'+k+'</b>: '+rpAman(terpakai)+' dari '+rpAman(batas)+' ('+p.toFixed(0)+'%)'+
+(terpakai>=batas?'<br><small>Anggaran kategori ini telah terlampaui.</small>':
+p>=80?'<br><small>Sudah mencapai 80%, mohon lebih berhati-hati ya.</small>':'')+
+'</p><div class="bar"><div class="fill'+(terpakai>=batas?' merah':'')+'" style="width:'+p+'%"></div></div>';
+}).join('')||'<small>Belum ada anggaran per kategori yang ditetapkan.</small>';
+}
+
 function render(){
-  let masuk = data.filter(x=>x.jenis=='masuk').reduce((a,b)=>a+b.jumlah,0);
-  let keluar = data.filter(x=>x.jenis=='keluar').reduce((a,b)=>a+b.jumlah,0);
-  document.getElementById('saldo').textContent = sembunyi(masuk-keluar);
-  document.getElementById('tm').textContent = sembunyi(masuk);
-  document.getElementById('tk').textContent = sembunyi(keluar);
-
-  let p = budget ? keluar/budget*100 : 0;
-  let bar = document.getElementById('barBudget');
-  bar.style.width = Math.min(p,100) + '%';
-  bar.style.background = p>=100 ? '#dc2626' : p>=80 ? '#f59e0b' : '#16a34a';
-  document.getElementById('infoBudget').innerHTML = budget
-    ? '<small>' + sembunyi(keluar) + ' dari ' + sembunyi(budget) + ' (' + p.toFixed(0) + '%)</small>'
-    : '<small>Belum ada budget</small>';
-
-  let warn = document.getElementById('peringatan');
-  warn.style.display = 'none';
-  if(budget && p>=100){
-    warn.className = 'warn merah'; warn.style.display = 'block';
-    warn.textContent = '🚨 Budget lu udah habis / kelewat bro!';
-  } else if(budget && p>=80){
-    warn.className = 'warn kuning'; warn.style.display = 'block';
-    warn.textContent = '⚠️ Hati-hati bro, budget udah kepake ' + p.toFixed(0) + '%';
-  }
-
-  let per = {};
-  data.filter(x=>x.jenis=='keluar').forEach(x=>{ per[x.kategori] = (per[x.kategori]||0) + x.jumlah; });
-  document.getElementById('grafik').innerHTML =
-    Object.entries(per).sort((a,b)=>b[1]-a[1]).map(function(e){
-      return '<p><small><b>' + e[0] + '</b> • ' + sembunyi(e[1]) + '</small></p>' +
-      '<div class="bar"><div class="fill" style="width:' + (keluar ? e[1]/keluar*100 : 0) + '%"></div></div>';
-    }).join('') || '<small>Belum ada pengeluaran</small>';
-
-  document.getElementById('list').innerHTML =
-    data.map(function(x,i){ return {x:x,i:i}; }).reverse().map(function(o){
-      let x = o.x;
-      return '<div class="item"><div><b>' + x.ket + '</b><br><small>' + x.kategori + ' • ' + x.waktu + '</small></div>' +
-      '<div><div class="' + (x.jenis=='masuk'?'masuk':'keluar') + '">' + (x.jenis=='masuk'?'+':'-') + sembunyi(x.jumlah) + '</div>' +
-      '<button onclick="hapusSatu(' + o.i + ')" style="background:none;color:#dc2626;padding:2px;font-size:13px">Hapus</button></div></div>';
-    }).join('') || '<small>Belum ada catatan</small>';
-
-  localStorage.setItem('ct2_data', JSON.stringify(data));
+btnMata.textContent=sembunyi?'🙈':'👁️';
+let masuk=data.filter(x=>x.jenis=='masuk').reduce((a,b)=>a+b.jumlah,0);
+let keluar=data.filter(x=>x.jenis=='keluar').reduce((a,b)=>a+b.jumlah,0);
+let nabung=data.filter(x=>x.jenis=='nabung').reduce((a,b)=>a+b.jumlah,0);
+let sisa=masuk-keluar-nabung;
+saldo.textContent=rpAman(sisa);tm.textContent=rpAman(masuk);tk.textContent=rpAman(keluar);
+ringkasDompet.innerHTML=daftarDompet.map(d=>{
+let nilai=data.filter(x=>(x.dompet||'Tunai')==d)
+.reduce((a,x)=>a+(x.jenis=='masuk'?x.jumlah:-x.jumlah),0);
+return '<div class="legenda"><span>👛 '+d+'</span><b>'+rpAman(nilai)+'</b></div>'}).join('');
+let now=new Date();
+let bulanIni=data.filter(x=>x.ts&&new Date(x.ts).getMonth()==now.getMonth()&&new Date(x.ts).getFullYear()==now.getFullYear());
+let keluarBulan=bulanIni.filter(x=>x.jenis=='keluar').reduce((a,b)=>a+b.jumlah,0);
+let masukBulan=bulanIni.filter(x=>x.jenis=='masuk').reduce((a,b)=>a+b.jumlah,0);
+ringkasBulan.textContent=sembunyi?'Ringkasan bulan ini: Rp ••••••':'Bulan ini: pendapatan '+rp(masukBulan)+', pengeluaran '+rp(keluarBulan);
+let pb=set.budget?Math.min(keluarBulan/set.budget*100,100):0;
+barBudget.style.width=pb+'%';barBudget.className='fill'+(pb>=100?' merah':'');
+infoBudget.textContent=set.budget?'Anggaran bulan ini: '+rpAman(keluarBulan)+' dari '+rpAman(set.budget)+' ('+pb.toFixed(0)+'%)'+(pb>=100?'. Anggaran telah terlampaui, sebaiknya pengeluaran mulai dikurangi.':pb>=80?'. Pengeluaran sudah mencapai 80%, mohon lebih berhati-hati ya.':''):'Anggaran bulanan belum ditetapkan.';
+let s=50;
+if(masuk>0)s+=sisa>0?20:-20;
+if(set.budget)s+=pb<80?20:pb<100?5:-20;
+if(masukBulan>keluarBulan&&masukBulan>0)s+=10;
+s=Math.max(0,Math.min(100,s));skor.textContent=s;
+labelSkor.textContent=s>=75?'🟢 Kondisi keuangan Anda terpantau aman dan terkendali.':s>=50?'🟡 Kondisi keuangan Anda perlu diperhatikan. Ada pengeluaran kecil yang mulai terasa.':'🔴 Kondisi keuangan Anda memerlukan perhatian lebih. Pengeluaran saat ini lebih besar daripada yang ideal.';
+let hari=now.getDate(),totalHari=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
+let prediksiKeluar=hari?keluarBulan/hari*totalHari:0;
+prediksi.textContent=keluarBulan?'Apabila pola pengeluaran saat ini berlanjut, total pengeluaran bulan ini diperkirakan mencapai '+rpAman(prediksiKeluar)+'. Masih ada waktu untuk menyesuaikannya secara perlahan.':'Belum ada pengeluaran pada bulan ini.';
+let hariKeluar=new Set(data.filter(x=>x.jenis=='keluar'&&x.ts).map(x=>new Date(x.ts).toDateString()));
+let streakHari=0,d=new Date();
+while(!hariKeluar.has(d.toDateString())){streakHari++;d.setDate(d.getDate()-1);if(streakHari>365)break}
+streak.textContent=streakHari>0?'Anda telah melewati '+streakHari+' hari tanpa pengeluaran. Kebiasaan baik ini layak dipertahankan.':'Hari ini sudah terdapat pengeluaran. Tidak apa-apa, Anda dapat memulainya kembali besok.';
+let per={};data.filter(x=>x.jenis=='keluar').forEach(x=>per[x.kategori]=(per[x.kategori]||0)+x.jumlah);
+gambarDonat(per,keluar);gambarBatang();renderTargets();renderDarurat();
+renderRutin();renderUtang();renderKalender();renderLaporan();renderBudgetKategori(bulanIni);renderSaran();
+let tampil=data.map((x,i)=>({...x,i})).reverse()
+.filter(x=>filterWaktu.value=='semua'||bulanIni.includes(data[x.i]))
+.filter(x=>(x.ket+' '+x.kategori+' '+(x.catatan||'')).toLowerCase().includes(cari.value.toLowerCase()));
+list.innerHTML=tampil.map(x=>'<div class="item"><div><b>'+x.ket+'</b><br><small>'+x.kategori+' • '+(x.dompet||'Tunai')+' • '+x.tgl+'</small>'+
+(x.catatan?'<br><small>📝 '+x.catatan+'</small>':'')+
+(x.foto?'<img class="fotoStruk" src="'+x.foto+'">':'')+
+'</div><div><b class="'+(x.jenis=='masuk'?'masuk':'keluar')+'">'+(x.jenis=='masuk'?'+':'-')+rpAman(x.jumlah)+'</b>'+
+(x.jenis!='nabung'?'<button class="edit" onclick="editTransaksi('+x.i+')">✏️</button>':'')+
+'<button class="hapus" onclick="hapus('+x.i+')">🗑️</button></div></div>').join('')||'<small>Tidak ada transaksi yang sesuai.</small>';
+localStorage.setItem('ct_data',JSON.stringify(data));
+sapaSemua();
 }
+gantiKategori();terapkanGelap();render();
+setTimeout(()=>{
+layarLoading.style.display='none';
+if(!localStorage.getItem('mb_gender'))layarGender.style.display='flex';
+else cekKunci();
+},1200);
 </script>
-</body>
-</html>
+
+<script>
+setTimeout(function(){
+var loading=document.getElementById('layarLoading');
+if(loading&&loading.style.display!='none'){
+loading.style.display='none';
+if(!localStorage.getItem('mb_gender')){
+document.getElementById('layarGender').style.display='flex';
+}else{
+document.getElementById('layarKunci').style.display='flex';
+}
+}
+},2500);
+</script>
+</body></html>
