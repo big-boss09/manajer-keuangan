@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Manajer Big Boss</title>
+<title>Manajer BB Pro</title>
 <style>
 body{font-family:Arial;background:#0f172a;margin:0;padding:16px 16px 90px;color:#111}
 .card{background:#fff;border-radius:18px;padding:16px;margin-bottom:12px}
@@ -54,7 +54,7 @@ body.gelap .bar{background:#334155}
 
 <div id="layarLoading" class="layarPenuh">
 <div class="logo">👑</div>
-<h1 style="margin:8px 0">Manajer Big Boss</h1>
+<h1 style="margin:8px 0">Manajer BB Pro</h1>
 <small style="color:#94a3b8">Kelola keuangan Anda dengan lebih terencana</small>
 <div class="loadingBar"><div class="loadingIsi"></div></div>
 <small style="color:#94a3b8">Memuat aplikasi...</small>
@@ -69,7 +69,7 @@ body.gelap .bar{background:#334155}
 </div></div>
 
 <div id="layarKunci" class="layarPenuh"><div class="card">
-<h2>🔐 Manajer Big Boss</h2><p id="teksKunci">Silakan masukkan PIN Anda</p>
+<h2>🔐 Manajer BB Pro</h2><p id="teksKunci">Silakan masukkan PIN Anda</p>
 <input id="pinInput" type="password" inputmode="numeric" maxlength="6" placeholder="••••">
 <button onclick="bukaKunci()">Buka Aplikasi</button>
 <small>PIN terdiri dari 4 sampai 6 angka. Mohon diingat dengan baik, ya Mas.</small>
@@ -303,7 +303,7 @@ localStorage.setItem('mb_gender',g);
 panggilan=g=='perempuan'?'Mbak':'Mas';
 layarGender.style.display='none';
 if(dariAtur){location.reload();return}
-alert('Terima kasih, '+panggilan+'. Selamat menggunakan Manajer Big Boss.');
+alert('Terima kasih, '+panggilan+'. Selamat menggunakan Manajer BB Pro.');
 cekKunci();render();
 }
 function terapkanGelap(){
@@ -363,7 +363,7 @@ localStorage.setItem('mb_utang',JSON.stringify(isi.utangPiutang||[]));
 localStorage.setItem('mb_darurat',JSON.stringify(isi.darurat||{bulan:3}));
 alert('Data berhasil dipulihkan.');
 location.reload();
-}catch(e){alert('Berkas tersebut tidak dapat dibaca. Mohon pastikan berkasnya adalah cadangan Manajer Big Boss.')}
+}catch(e){alert('Berkas tersebut tidak dapat dibaca. Mohon pastikan berkasnya adalah cadangan Manajer BB Pro.')}
 };
 pembaca.readAsText(berkas);}
 
